@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Pages 構成・公開 完全ガイド</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+                    },
+                    colors: {
+                        gh: {
+                            dark: '#24292f',
+                            blue: '#0969da',
+                            green: '#2da44e',
+                            red: '#cf222e',
+                            muted: '#57606a',
+                            bg: '#f6f8fa',
+                            border: '#d0d7de'
+                        }
+                    },
+                    fontSize: {
+                        // 最小フォントサイズ 0.95rem を満たす設定
+                        'base-min': '0.95rem',
+                        'base': '1rem',
+                        'lg': '1.125rem',
+                        'xl': '1.25rem',
+                        '2xl': '1.5rem',
+                        '3xl': '1.875rem',
+                        '4xl': '2.25rem',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* カスタムスタイル補正 */
+        body {
+            background-color: #f3f4f6; /* Tailwind gray-100 */
+            color: #24292f;
+            line-height: 1.6;
+            font-size: 1rem; /* ベースを1rem以上に設定 */
+        }
+        .step-line::before {
+            content: '';
+            position: absolute;
+            top: 2rem;
+            bottom: -2rem;
+            left: 1.5rem;
+            width: 2px;
+            background-color: #d0d7de;
+            z-index: 0;
+        }
+        .step-item:last-child .step-line::before {
+            display: none;
+        }
+        .mock-window {
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .mock-header {
+            background-color: #f6f8fa;
+            border-bottom: 1px solid #d0d7de;
+            padding: 0.5rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .mock-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #d0d7de;
+        }
+        /* テキスト選択時の色 */
+        ::selection {
+            background-color: #b6e3ff;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 font-sans antialiased text-base">
+
+    <div class="max-w-5xl mx-auto space-y-8">
+
+        <div class="bg-white rounded-2xl shadow-sm border border-gh-border p-6 md:p-10 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-2 bg-gh-blue"></div>
+            
+            <div class="flex flex-col md:flex-row gap-8 items-start">
+                <div class="flex-1">
+                    <div class="inline-block bg-gh-blue text-white font-bold px-3 py-1 rounded-md text-base-min mb-4">結論・最適解</div>
+                    <h1 class="text-3xl md:text-4xl font-extrabold text-gh-dark mb-4 leading-tight">
+                        ブラウザだけで完結する<br>
+                        <span class="text-gh-blue">GitHub Pages</span> HTML公開ガイド
+                    </h1>
+                    <p class="text-lg text-gh-muted mb-6">
+                        HTMLファイルをURLで共有するための最も安定した方法です。Git操作は不要、ブラウザのドラッグ＆ドロップのみで運用可能です。
+                    </p>
+                    
+                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-5">
+                        <h3 class="font-bold text-gh-blue text-lg mb-3 flex items-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            最重要の4ポイント
+                        </h3>
+                        <ul class="space-y-2">
+                            <li class="flex items-center gap-3 text-lg">
+                                <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gh-blue text-white flex items-center justify-center font-bold">1</span>
+                                <span>Repository（箱）は必ず <strong>Public</strong> にする</span>
+                            </li>
+                            <li class="flex items-center gap-3 text-lg">
+                                <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gh-blue text-white flex items-center justify-center font-bold">2</span>
+                                <span>トップのファイル名は必ず <strong>index.html</strong> にする</span>
+                            </li>
+                            <li class="flex items-center gap-3 text-lg">
+                                <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gh-blue text-white flex items-center justify-center font-bold">3</span>
+                                <span>設定から <strong>Pages機能をON</strong> にする</span>
+                            </li>
+                            <li class="flex items-center gap-3 text-lg">
+                                <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gh-blue text-white flex items-center justify-center font-bold">4</span>
+                                <span>公開された <strong>URLを確認・共有</strong> する</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="w-full md:w-2/5 bg-gh-bg rounded-xl p-6 border border-gh-border flex flex-col items-center justify-center">
+                    <h3 class="font-bold text-gh-dark text-lg mb-4 text-center">全体像（公開の仕組み）</h3>
+                    
+                    <div class="flex flex-col items-center w-full space-y-3">
+                        <div class="bg-white border-2 border-gh-border rounded-lg p-3 w-full text-center font-medium shadow-sm">
+                            <span class="text-gh-muted text-base-min block mb-1">あなたのPC</span>
+                            <span class="font-mono text-gh-blue">index.html</span><br>
+                            <span class="text-base-min">（ドラッグ＆ドロップ）</span>
+                        </div>
+                        
+                        <svg class="w-6 h-6 text-gh-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+                        
+                        <div class="bg-white border-2 border-gh-dark rounded-lg p-3 w-full text-center shadow-sm">
+                            <span class="text-gh-muted text-base-min block mb-1">GitHub（サーバー）</span>
+                            <span class="font-bold">Repository</span><br>
+                            <span class="text-base-min bg-gh-bg px-2 py-1 rounded inline-block mt-1 border border-gh-border">Pages機能</span>
+                        </div>
+                        
+                        <svg class="w-6 h-6 text-gh-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+                        
+                        <div class="bg-green-50 border-2 border-gh-green rounded-lg p-3 w-full text-center shadow-sm">
+                            <span class="text-gh-muted text-base-min block mb-1">世界中からアクセス可能</span>
+                            <span class="font-bold text-gh-green">公開URL 発行</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- 構造図 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gh-border p-6 md:p-8">
+                <h2 class="text-2xl font-bold text-gh-dark mb-6 border-b-2 border-gh-bg pb-2">実務で最重要の理解（2層構造）</h2>
+                
+                <div class="bg-gh-bg p-6 rounded-xl font-mono text-lg border border-gh-border">
+                    <div class="flex items-center gap-2 mb-3 text-gh-dark font-bold">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                        GitHubアカウント
+                    </div>
+                    
+                    <div class="ml-6 border-l-2 border-gray-300 pl-4 py-2 relative">
+                        <div class="absolute -left-[1px] top-4 w-4 border-t-2 border-gray-300"></div>
+                        <div class="flex items-center gap-2 text-gh-blue font-bold mb-3">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg>
+                            Repository <span class="text-base-min text-gh-muted font-normal">（サイト単位の箱）</span>
+                        </div>
+                        
+                        <div class="ml-6 border-l-2 border-gray-300 pl-4 py-1 relative">
+                            <div class="absolute -left-[1px] top-4 w-4 border-t-2 border-gray-300"></div>
+                            <div class="flex items-center gap-2 text-gh-dark mb-2">
+                                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                <span class="font-bold">index.html</span> <span class="text-base-min text-gh-red bg-red-50 px-1 rounded">※必須・最重要</span>
+                            </div>
+                            
+                            <div class="absolute -left-[1px] top-11 w-4 border-t-2 border-gray-300"></div>
+                            <div class="flex items-center gap-2 text-gh-muted mb-2">
+                                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                                style.css
+                            </div>
+                            
+                            <div class="absolute -left-[1px] top-[4.5rem] w-4 border-t-2 border-gray-300"></div>
+                            <div class="flex items-center gap-2 text-gh-muted">
+                                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                image.png
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-gh-border p-6 md:p-8">
+                <h2 class="text-2xl font-bold text-gh-dark mb-6 border-b-2 border-gh-bg pb-2">用語整理</h2>
+                
+                <div class="overflow-hidden rounded-lg border border-gh-border">
+                    <table class="min-w-full text-left">
+                        <thead class="bg-gh-bg border-b border-gh-border">
+                            <tr>
+                                <th class="py-3 px-4 font-bold text-gh-dark w-1/3">用語</th>
+                                <th class="py-3 px-4 font-bold text-gh-dark">意味・役割</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gh-border">
+                            <tr>
+                                <td class="py-3 px-4 font-mono font-bold text-gh-dark">user name</td>
+                                <td class="py-3 px-4 text-gh-muted">GitHub全体でのあなたのアカウント名</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 font-mono font-bold text-gh-blue">Repository</td>
+                                <td class="py-3 px-4 text-gh-muted">サイト1つ分のデータをまとめる「箱」</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 font-mono font-bold text-gh-dark">index.html</td>
+                                <td class="py-3 px-4 text-gh-muted">
+                                    ウェブサイトの<strong class="text-gh-dark">トップページ</strong>。<br>
+                                    GitHub PagesはURLアクセス時、自動的にこの名前のファイルを探して表示します。
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 font-bold text-gh-green">GitHub Pages</td>
+                                <td class="py-3 px-4 text-gh-muted">Repository内のHTMLを世界中にWeb公開する機能</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gh-dark text-white rounded-2xl shadow-lg p-6 md:p-8 relative overflow-hidden">
+            <!-- 背景装飾 -->
+            <svg class="absolute right-0 top-0 opacity-10 w-64 h-64 transform translate-x-1/3 -translate-y-1/4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+            
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
+                <svg class="w-6 h-6 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
+                公開URLの法則（完成イメージ）
+            </h2>
+            
+            <div class="flex flex-col md:flex-row items-center gap-4 bg-black bg-opacity-30 p-6 rounded-xl border border-gray-700">
+                <div class="flex-1 space-y-4 w-full">
+                    <div class="flex items-center gap-4 bg-gray-800 p-3 rounded text-lg">
+                        <span class="w-40 text-gray-400 text-right">user name:</span>
+                        <span class="font-mono font-bold text-blue-400">harbornotes</span>
+                    </div>
+                    <div class="flex items-center gap-4 bg-gray-800 p-3 rounded text-lg">
+                        <span class="w-40 text-gray-400 text-right">Repository:</span>
+                        <span class="font-mono font-bold text-green-400">parenting-book-01</span>
+                    </div>
+                </div>
+                
+                <div class="flex-shrink-0 px-4 py-2">
+                    <svg class="w-8 h-8 text-gray-400 transform rotate-90 md:rotate-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </div>
+                
+                <div class="flex-1 w-full">
+                    <div class="bg-gray-800 border-2 border-yellow-500/50 p-5 rounded-xl shadow-[0_0_15px_rgba(234,179,8,0.2)]">
+                        <div class="text-sm text-yellow-400 mb-2 font-bold">完成する公開URL</div>
+                        <div class="font-mono text-lg lg:text-xl break-all">
+                            <span class="text-white">https://</span><span class="text-blue-400 font-bold">harbornotes</span><span class="text-white">.github.io/</span><span class="text-green-400 font-bold">parenting-book-01</span><span class="text-white">/</span>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 mt-3 text-base-min text-center">※このURLをLINEやメールで送るだけで閲覧可能になります。</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="pt-8 pb-4">
+            <h2 class="text-3xl font-extrabold text-gh-dark text-center">公開までの完全手順（STEP 1 〜 8）</h2>
+            <p class="text-center text-gh-muted mt-2">画面の指示に従って進めるだけで、確実に公開できます。</p>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-gh-border p-6 md:p-10 relative">
+            
+            <!-- STEP 1 -->
+            <div class="relative pl-12 md:pl-16 pb-12 step-item">
+                <div class="step-line"></div>
+                <div class="absolute left-0 top-0 w-10 h-10 bg-gh-dark text-white rounded-full flex items-center justify-center font-bold text-xl z-10 border-4 border-white shadow-sm">1</div>
+                
+                <h3 class="text-2xl font-bold text-gh-dark mb-3">GitHubアカウント作成</h3>
+                <p class="text-gh-muted mb-4">公式ページ（GitHub）からアカウントを作成します。</p>
+                
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 md:w-3/4">
+                    <h4 class="font-bold text-gh-blue mb-2 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        user name（ユーザー名）の考え方
+                    </h4>
+                    <p class="mb-2">ユーザー名は公開URLの一部になるため、以下を推奨します。</p>
+                    <ul class="list-disc list-inside text-gh-dark ml-2 space-y-1 mb-3">
+                        <li>短い</li>
+                        <li>英小文字のみ</li>
+                        <li>中立的（長期利用可能）</li>
+                    </ul>
+                    <div class="bg-white px-3 py-2 rounded border border-blue-100 font-mono text-gh-muted">
+                        例： <span class="text-gh-dark font-bold">harbornotes</span>, <span class="text-gh-dark font-bold">stonebridge</span>, <span class="text-gh-dark font-bold">blueharbor</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 2 -->
+            <div class="relative pl-12 md:pl-16 pb-12 step-item">
+                <div class="step-line"></div>
+                <div class="absolute left-0 top-0 w-10 h-10 bg-gh-dark text-white rounded-full flex items-center justify-center font-bold text-xl z-10 border-4 border-white shadow-sm">2</div>
+                
+                <h3 class="text-2xl font-bold text-gh-dark mb-3">Repository（箱）作成</h3>
+                <p class="text-gh-muted mb-4">ログイン後、右上の「＋」アイコンから「<strong>New repository</strong>」を選択します。</p>
+                
+                <div class="mock-window mb-4 md:w-3/4">
+                    <div class="mock-header">
+                        <span class="font-bold text-base-min text-gh-dark">Create a new repository</span>
+                    </div>
+                    <div class="p-5 bg-white space-y-5">
+                        <div>
+                            <label class="block font-bold text-gh-dark mb-1">Repository name <span class="text-gh-red">*</span></label>
+                            <input type="text" readonly value="parenting-book-01" class="w-full border border-gh-border rounded px-3 py-2 font-mono text-gh-dark bg-gray-50 focus:outline-none">
+                        </div>
+                        
+                        <div class="space-y-3 p-3 border-2 border-gh-green rounded-lg bg-green-50 relative">
+                            <div class="absolute -top-3 right-4 bg-gh-green text-white px-2 py-0.5 rounded text-base-min font-bold">重要！</div>
+                            <label class="flex items-start gap-3 cursor-pointer">
+                                <input type="radio" checked class="mt-1 w-4 h-4 text-gh-green focus:ring-gh-green">
+                                <div>
+                                    <div class="font-bold text-gh-dark">Public</div>
+                                    <div class="text-base-min text-gh-muted">Anyone on the internet can see this repository.</div>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-3 opacity-50">
+                                <input type="radio" disabled class="mt-1 w-4 h-4">
+                                <div>
+                                    <div class="font-bold text-gh-dark">Private</div>
+                                    <div class="text-base-min text-gh-red">※PrivateだとPages公開が制限される場合があります。</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 3 & 4 -->
+            <div class="relative pl-12 md:pl-16 pb-12 step-item">
+                <div class="step-line"></div>
+                <div class="absolute left-0 top-0 w-10 h-10 bg-gh-dark text-white rounded-full flex items-center justify-center font-bold text-xl z-10 border-4 border-white shadow-sm">3</div>
+                
+                <div class="flex items-center gap-3 mb-3">
+                    <h3 class="text-2xl font-bold text-gh-dark">HTMLアップロード & Commit</h3>
+                    <span class="bg-gh-bg border border-gh-border px-2 py-1 rounded text-base-min font-bold text-gh-muted">STEP 4 統合</span>
+                </div>
+                
+                <p class="text-gh-muted mb-4">Repository画面中央の「<strong>uploading an existing file</strong>」をクリックし、ファイルをドラッグ＆ドロップします。</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div class="border-2 border-dashed border-gh-border rounded-xl p-8 text-center bg-gh-bg flex flex-col items-center justify-center">
+                        <svg class="w-12 h-12 text-gh-muted mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                        <p class="font-bold text-gh-dark">Drag files here to add them to your repository</p>
+                    </div>
+                    
+                    <div class="bg-red-50 border border-red-200 rounded-xl p-5 flex flex-col justify-center">
+                        <div class="font-bold text-gh-red text-lg mb-2 flex items-center gap-2">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                            超重要：ファイル名
+                        </div>
+                        <p class="mb-3">アップロードするトップページのHTMLファイル名は、必ず以下にしてください。</p>
+                        <div class="bg-white border-2 border-gh-red py-2 px-4 rounded text-center text-xl font-mono font-bold text-gh-dark">
+                            index.html
+                        </div>
+                        <p class="text-base-min text-gh-muted mt-2">※ style.css や image.png も一緒にドラッグします。</p>
+                    </div>
+                </div>
+                
+                <div class="bg-gh-bg border border-gh-border rounded-lg p-4 flex items-center justify-between mt-4">
+                    <span class="font-bold text-gh-dark">最後に忘れずにボタンを押す 👉</span>
+                    <button class="bg-gh-green text-white font-bold py-2 px-6 rounded-md hover:bg-green-600 cursor-default">Commit changes</button>
+                </div>
+            </div>
+
+            <div class="relative pl-12 md:pl-16 pb-12 step-item">
+                <div class="step-line"></div>
+                <div class="absolute left-0 top-0 w-10 h-10 bg-gh-blue text-white rounded-full flex items-center justify-center font-bold text-xl z-10 border-4 border-white shadow-sm ring-4 ring-blue-100">5</div>
+                
+                <h3 class="text-2xl font-bold text-gh-dark mb-3">GitHub PagesをONにする（最重要）</h3>
+                <p class="text-gh-muted mb-4">リポジトリの「Settings」タブから、Web公開機能を有効化します。</p>
+                
+                <div class="mock-window">
+                    <div class="border-b border-gh-border bg-white flex">
+                        <div class="px-4 py-3 text-gh-muted border-b-2 border-transparent">Code</div>
+                        <div class="px-4 py-3 text-gh-muted border-b-2 border-transparent">Issues</div>
+                        <div class="px-4 py-3 font-bold text-gh-dark border-b-2 border-gh-red">Settings ⚙️</div>
+                    </div>
+                    <div class="flex bg-white h-auto">
+                        <div class="w-1/3 md:w-1/4 border-r border-gh-border bg-gh-bg p-2 md:p-4 hidden sm:block">
+                            <ul class="space-y-1 text-base-min text-gh-dark">
+                                <li class="p-2 hover:bg-gray-200 rounded">General</li>
+                                <li class="p-2 hover:bg-gray-200 rounded">Collaborators</li>
+                                <li class="p-2 bg-blue-50 font-bold text-gh-blue rounded border border-blue-200">Pages 🌐</li>
+                            </ul>
+                        </div>
+                        <div class="flex-1 p-5 md:p-8">
+                            <h4 class="text-xl font-bold border-b border-gh-border pb-2 mb-6">GitHub Pages</h4>
+                            
+                            <div class="space-y-6">
+                                <div>
+                                    <label class="block font-bold mb-2">Source</label>
+                                    <select class="w-full md:w-2/3 border border-gh-border rounded p-2 bg-gray-50 pointer-events-none">
+                                        <option>Deploy from a branch</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="bg-yellow-50 border border-yellow-200 p-4 rounded-lg">
+                                    <label class="block font-bold mb-2">Branch</label>
+                                    <div class="flex gap-2 items-center">
+                                        <select class="border border-gh-border rounded p-2 bg-white font-mono font-bold pointer-events-none">
+                                            <option>main</option>
+                                        </select>
+                                        <span class="text-gh-muted">/</span>
+                                        <select class="border border-gh-border rounded p-2 bg-white pointer-events-none">
+                                            <option>/(root)</option>
+                                        </select>
+                                        <button class="bg-gray-100 border border-gh-border text-gh-dark font-bold py-2 px-4 rounded-md pointer-events-none">Save</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 6 & 7 & 8 -->
+            <div class="relative pl-12 md:pl-16 step-item">
+                <div class="step-line"></div>
+                <div class="absolute left-0 top-0 w-10 h-10 bg-gh-dark text-white rounded-full flex items-center justify-center font-bold text-xl z-10 border-4 border-white shadow-sm">6</div>
+                
+                <h3 class="text-2xl font-bold text-gh-dark mb-3">数分待つ 〜 公開URL確認</h3>
+                
+                <div class="flex items-center gap-3 bg-gray-50 border border-gh-border rounded-lg p-4 mb-6 w-max">
+                    <svg class="w-6 h-6 text-gh-muted animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                    <span class="font-bold">処理待ち（通常：30秒〜5分）</span>
+                </div>
+                
+                <div class="border border-gh-green bg-green-50 rounded-xl p-6 mb-6">
+                    <div class="flex items-center gap-2 text-gh-green font-bold text-lg mb-3">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        STEP 7: 公開成功メッセージ
+                    </div>
+                    <p class="text-gh-dark mb-3">Pages画面の上部に以下のメッセージとURLが表示されます。</p>
+                    <div class="bg-white border border-gh-border rounded-lg p-4 flex items-center gap-3">
+                        <svg class="w-5 h-5 text-gh-green" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
+                        <span class="text-gh-dark">Your site is live at <a href="#" class="text-gh-blue hover:underline font-mono">https://ユーザー名.github.io/リポジトリ名/</a></span>
+                    </div>
+                </div>
+
+                <div class="bg-gray-800 text-white rounded-xl p-6">
+                    <div class="font-bold text-yellow-400 text-lg mb-2 flex items-center gap-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                        STEP 8: 必ず確認（シークレットモード推奨）
+                    </div>
+                    <p class="text-gray-300 mb-3">生成されたURLをコピーし、ブラウザの「シークレットモード（プライベートウィンドウ）」で開いて確認してください。</p>
+                    <ul class="list-disc list-inside text-gray-400 ml-2 space-y-1">
+                        <li>理由1： 他人からの見え方を正確に確認するため。</li>
+                        <li>理由2： 自分のGitHubログイン状態の影響を除外するため。</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-gh-border p-6 md:p-8">
+            <h2 class="text-2xl font-bold text-gh-dark mb-6 border-b-2 border-gh-bg pb-2">HTMLの修正・更新方法</h2>
+            
+            <div class="flex flex-col md:flex-row items-center gap-4">
+                <div class="flex-1 bg-gh-bg rounded-xl p-6 border border-gh-border w-full">
+                    <p class="font-bold text-gh-dark mb-4 text-lg">ブラウザ上で超簡単編集</p>
+                    <div class="flex items-center gap-2 text-gh-dark font-medium flex-wrap">
+                        <span class="bg-white border border-gh-border px-3 py-1 rounded shadow-sm">Repository</span>
+                        <svg class="w-4 h-4 text-gh-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        <span class="bg-white border border-gh-border px-3 py-1 rounded shadow-sm">ファイルクリック</span>
+                        <svg class="w-4 h-4 text-gh-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        <span class="bg-white border border-gh-border px-3 py-1 rounded shadow-sm flex items-center gap-1">
+                            <svg class="w-4 h-4 text-gh-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                            鉛筆マーク
+                        </span>
+                        <svg class="w-4 h-4 text-gh-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        <span class="bg-white border border-gh-border px-3 py-1 rounded shadow-sm text-gh-blue">編集</span>
+                        <svg class="w-4 h-4 text-gh-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        <span class="bg-gh-green text-white px-3 py-1 rounded shadow-sm">Commit changes</span>
+                    </div>
+                </div>
+                
+                <div class="flex-shrink-0 w-full md:w-1/3 bg-blue-50 border border-blue-200 rounded-xl p-6 text-center">
+                    <svg class="w-8 h-8 text-gh-blue mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <div class="font-bold text-gh-dark">更新反映時間</div>
+                    <div class="text-2xl font-bold text-gh-blue my-1">30秒〜2分</div>
+                    <div class="text-base-min text-gh-muted">※少し待ってからリロード</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <!-- セキュリティ警告 -->
+            <div class="bg-red-50 border border-red-200 rounded-2xl shadow-sm p-6 md:p-8">
+                <h2 class="text-2xl font-bold text-gh-red mb-4 flex items-center gap-2">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    実務で超重要（セキュリティ）
+                </h2>
+                
+                <p class="font-bold text-xl text-gh-dark mb-2">HTMLは「全部」見えます</p>
+                <p class="text-gh-muted mb-4">
+                    閲覧者はブラウザで「右クリック → ソースを表示」するだけで、あなたが書いたコードをすべて見ることができます。
+                </p>
+                
+                <div class="bg-gh-dark rounded-lg p-4 mb-4 font-mono text-sm overflow-x-auto relative">
+                    <div class="absolute top-0 right-0 bg-gh-red text-white text-xs font-bold px-2 py-1 rounded-bl-lg">絶対NGコード</div>
+                    <span class="text-pink-400">const</span> <span class="text-blue-300">apiKey</span> <span class="text-white">=</span> <span class="text-yellow-300">"AIzaSyBxxxxxx-xxxxx"</span><span class="text-white">;</span><br>
+                    <span class="text-gray-400">// ↑ このような秘密鍵をHTMLやJSに絶対書かないでください！</span>
+                </div>
+                
+                <div class="bg-white border border-red-200 rounded-lg p-4">
+                    <p class="font-bold text-gh-red mb-2 border-b border-red-100 pb-1">以下の情報は絶対にアップロードしない</p>
+                    <ul class="grid grid-cols-2 gap-2 text-gh-dark font-medium">
+                        <li class="flex items-center gap-2"><svg class="w-4 h-4 text-gh-red" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg> APIキー</li>
+                        <li class="flex items-center gap-2"><svg class="w-4 h-4 text-gh-red" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg> パスワード</li>
+                        <li class="flex items-center gap-2"><svg class="w-4 h-4 text-gh-red" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg> 顧客情報</li>
+                        <li class="flex items-center gap-2"><svg class="w-4 h-4 text-gh-red" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg> 非公開データ</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 失敗TOP5 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gh-border p-6 md:p-8">
+                <h2 class="text-2xl font-bold text-gh-dark mb-4 border-b-2 border-gh-bg pb-2">実務で最も多い失敗 TOP5</h2>
+                
+                <ol class="space-y-4">
+                    <li class="flex gap-3">
+                        <span class="w-8 h-8 flex-shrink-0 bg-gray-200 text-gh-dark rounded flex items-center justify-center font-bold">1</span>
+                        <div>
+                            <div class="font-bold text-gh-dark text-lg"><code>index.html</code> がない <span class="text-gh-red text-base-min ml-2">最頻出！</span></div>
+                            <div class="text-gh-muted text-base-min">別のファイル名（例: top.html）にしていると自動表示されません。</div>
+                        </div>
+                    </li>
+                    <li class="flex gap-3">
+                        <span class="w-8 h-8 flex-shrink-0 bg-gray-200 text-gh-dark rounded flex items-center justify-center font-bold">2</span>
+                        <div>
+                            <div class="font-bold text-gh-dark text-lg">RepositoryがPrivate</div>
+                            <div class="text-gh-muted text-base-min">公開設定が失敗します。Publicに変更してください。</div>
+                        </div>
+                    </li>
+                    <li class="flex gap-3">
+                        <span class="w-8 h-8 flex-shrink-0 bg-gray-200 text-gh-dark rounded flex items-center justify-center font-bold">3</span>
+                        <div>
+                            <div class="font-bold text-gh-dark text-lg">Pages未設定</div>
+                            <div class="text-gh-muted text-base-min">Settings → Pages からBranchを設定し忘れている状態。</div>
+                        </div>
+                    </li>
+                    <li class="flex gap-3">
+                        <span class="w-8 h-8 flex-shrink-0 bg-gray-200 text-gh-dark rounded flex items-center justify-center font-bold">4</span>
+                        <div>
+                            <div class="font-bold text-gh-dark text-lg">URL間違い</div>
+                            <div class="text-gh-muted text-base-min">正：<code class="bg-gray-100 px-1 rounded text-gh-blue">https://ユーザー名.github.io/リポジトリ名/</code></div>
+                        </div>
+                    </li>
+                    
+                    <li class="flex gap-3 bg-yellow-50 p-3 rounded-lg border border-yellow-200">
+                        <span class="w-8 h-8 flex-shrink-0 bg-yellow-400 text-white rounded flex items-center justify-center font-bold shadow-sm">5</span>
+                        <div class="w-full">
+                            <div class="font-bold text-gh-dark text-lg mb-1">CSS / 画像のパス指定ミス</div>
+                            <div class="text-gh-muted text-base-min mb-2">GitHub Pagesでは相対パス（<code>./</code> またはそのまま）を推奨します。</div>
+                            
+                            <div class="grid grid-cols-2 gap-2 text-sm font-mono">
+                                <div class="bg-white border border-red-200 rounded p-2">
+                                    <div class="text-gh-red font-bold flex items-center gap-1 mb-1">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg> NG (絶対パス)
+                                    </div>
+                                    <div class="text-gray-500 break-all">&lt;img src="<span class="text-gh-red font-bold bg-red-100">/</span>image.png"&gt;</div>
+                                    <div class="text-xs text-gray-400 mt-1 font-sans">※ドメイン直下を見に行ってしまい画像が割れる</div>
+                                </div>
+                                <div class="bg-white border border-gh-green rounded p-2">
+                                    <div class="text-gh-green font-bold flex items-center gap-1 mb-1">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> OK (相対パス)
+                                    </div>
+                                    <div class="text-gray-500 break-all">&lt;img src="<span class="text-gh-green font-bold bg-green-100">image.png</span>"&gt;</div>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-gh-border p-6 md:p-10 text-center relative overflow-hidden">
+            <div class="absolute inset-0 opacity-5 pointer-events-none" style="background-image: radial-gradient(#0969da 1px, transparent 1px); background-size: 20px 20px;"></div>
+            
+            <h2 class="text-2xl font-bold text-gh-dark mb-8 relative z-10">あなた向けのおすすめ運用（ベストプラクティス）</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 relative z-10">
+                <div class="bg-gh-bg rounded-xl p-6 border border-gh-border text-left">
+                    <div class="w-12 h-12 bg-white rounded-lg shadow-sm border border-gh-border flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-gh-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gh-dark mb-2">用途別にRepositoryを分ける</h3>
+                    <p class="text-gh-muted mb-4">1つの箱に全て入れるのではなく、プロジェクトごとに箱を作成しましょう。</p>
+                    <ul class="space-y-2 font-mono text-sm bg-white p-3 rounded border border-gray-200">
+                        <li class="flex items-center gap-2"><svg class="w-4 h-4 text-gh-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg> parenting-book-01</li>
+                        <li class="flex items-center gap-2"><svg class="w-4 h-4 text-gh-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg> seminar-2026</li>
+                        <li class="flex items-center gap-2"><svg class="w-4 h-4 text-gh-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg> client-guide</li>
+                    </ul>
+                    <div class="mt-3 text-base-min text-gh-dark font-medium flex gap-2 flex-wrap">
+                        <span class="bg-green-100 text-gh-green px-2 py-1 rounded">URL管理が楽</span>
+                        <span class="bg-green-100 text-gh-green px-2 py-1 rounded">更新が混ざらない</span>
+                    </div>
+                </div>
+
+                <div class="bg-gh-bg rounded-xl p-6 border border-gh-border text-left">
+                    <div class="w-12 h-12 bg-white rounded-lg shadow-sm border border-gh-border flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gh-dark mb-2">最初は超シンプルでOK</h3>
+                    <p class="text-gh-muted mb-4">最初は <code class="bg-white border border-gray-200 px-1 rounded text-gh-dark">index.html</code> 1個だけでも十分機能します。慣れてきたら以下を拡張できます。</p>
+                    <div class="flex flex-wrap gap-2 text-sm">
+                        <span class="bg-white border border-gray-200 px-3 py-1.5 rounded-full text-gh-muted">独自ドメイン設定</span>
+                        <span class="bg-white border border-gray-200 px-3 py-1.5 rounded-full text-gh-muted">QRコード共有</span>
+                        <span class="bg-white border border-gray-200 px-3 py-1.5 rounded-full text-gh-muted">スマホ最適化(CSS)</span>
+                        <span class="bg-white border border-gray-200 px-3 py-1.5 rounded-full text-gh-muted">JavaScript追加</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 bg-blue-50 border-2 border-blue-200 rounded-xl p-6 inline-block w-full md:w-auto relative z-10">
+                <p class="text-xl font-bold text-gh-dark mb-2">あなたのケースでの最適解まとめ</p>
+                <p class="text-lg text-gh-blue font-bold">
+                    ① index.html 準備 ＋ ② Public Repository ＋ ③ Pages ON
+                </p>
+                <p class="text-gh-muted mt-2">これだけ守れば、かなり安定してWeb公開が可能です！</p>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>
